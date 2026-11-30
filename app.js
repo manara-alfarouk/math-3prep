@@ -106,8 +106,9 @@ function playAudio(id){
 /* ===== بناء الأسئلة ===== */
 function buildQuiz(id,n){
   const l=LESSONS[id];
-  let qs=shuf(l.qs.filter(q=>!q.g)).slice(0,n- (l.gen?4:0));
-  if(l.gen&&GEN[l.gen]){for(let i=0;i<n-qs.length;i++){try{qs.push(GEN[l.gen]())}catch(e){}}}
+  let qs=shuf(l.qs.filter(q=>!q.g)).slice(0, l.gen? n-4 : n);
+  const need=n-qs.length;
+  if(l.gen&&GEN[l.gen]){for(let i=0;i<need;i++){try{qs.push(GEN[l.gen]())}catch(e){}}}
   return shuf(qs).slice(0,n);
 }
 function buildNovember(n){
