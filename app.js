@@ -8,7 +8,8 @@ function toast(m){$toast.textContent=m;$toast.classList.add('show');setTimeout((
 function shuf(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
 function normDigits(s){const ar='٠١٢٣٤٥٦٧٨٩',fa='۰۱۲۳۴۵۶۷۸۹';let r=String(s);for(let i=0;i<10;i++){r=r.split(ar[i]).join(i).split(fa[i]).join(i)}return r.replace(/−/g,'-').replace(/٫/g,'.').replace(/،/g,',').replace(/\s+/g,'').toLowerCase()}
 function lessonIds(){return Object.keys(LESSONS)}
-function audioSrc(id){return 'audio/'+id+'.mp3'}
+function audioClips(id){const l=LESSONS[id];return (l&&l.audio)?l.audio:[id]}
+function audioSrc(clip){return 'audio/'+clip+'.mp3'}
 
 /* ===== التنقل ===== */
 const NAV=[['#/','🏠','الرئيسية'],['#/exam','📝','امتحان نوفمبر'],['#/genius','🧠','العباقرة']];
@@ -58,12 +59,12 @@ function viewHome(){
     <span class="glow"></span>
   </div>
   <div class="exam-pick">
-    <div class="card" onclick="go('#/exam')"><span class="ic" style="background:var(--accent-soft)">📝</span><div class="tx"><b>امتحان شهر نوفمبر الشهري</b><span style="font-size:13px;color:var(--muted)">15 سؤال على كل اللي اتدرس لحد نوفمبر: الوحدتين 1 و2 كاملين + حساب المثلثات + الهندسة التحليلية لحد ميل الخط المستقيم</span></div></div>
+    <div class="card" onclick="go('#/exam')"><span class="ic" style="background:var(--accent-soft)">📝</span><div class="tx"><b>امتحان شهر نوفمبر الشهري</b><span style="font-size:13px;color:var(--muted)">15 سؤال على اللي اتدرس لحد نوفمبر: الوحدة الأولى كاملة + أول الوحدة الثانية + الوحدة الثالثة لحد النسب المثلثية للزوايا الخاصة</span></div></div>
     <div class="card genius-card" onclick="go('#/genius')"><span class="ic" style="background:var(--genius-soft)">🧠</span><div class="tx"><b>تحدي العباقرة</b><span style="font-size:13px;color:var(--muted)">أصعب الأسئلة من كل الوحدات — لو جبت فيها 8 من 10 فأنت جاهز لأي امتحان</span></div></div>
   </div>
-  <div class="section-title">📚 المنهج — 5 وحدات، ${ids.length} درسًا</div>
+  <div class="section-title">📚 المنهج الجديد ٢٠٢٦/٢٠٢٧ — ٤ وحدات، ${ids.length} درسًا</div>
   ${unitsHtml}
-  <div class="footer">اتبنى بحب مع Instinct · المنهج مطابق للتوزيع الرسمي للصف الثالث الإعدادي</div>`;
+  <div class="footer">اتبنى بحب مع Instinct · مطابق لكتاب الوزارة الجديد ٢٠٢٦/٢٠٢٧ — الصف الثالث الإعدادي</div>`;
 }
 
 /* ===== صفحة الدرس ===== */
@@ -94,13 +95,15 @@ function viewLesson(id){
     <p style="color:var(--muted);font-size:14.5px;margin-top:0">10 أسئلة: اختيار من متعدد وأكمل، من بنك الدرس وأسئلة جديدة كل مرة، وفيهم أسئلة عباقرة 🧠. اعتبر النجاح من 60%.</p>
     <button class="btn block" onclick="go('#/quiz/${id}')">ابدأ أسئلة الدرس</button>
   </div>`;
-  fetch(audioSrc(id),{method:'HEAD'}).then(r=>{
+  fetch(audioSrc(audioClips(id)[0]),{method:'HEAD'}).then(r=>{
     const st2=document.getElementById('astat');
     if(r.ok){st2.textContent='اضغط للتشغيل'}else{const b=document.getElementById('abtn');b.classList.add('off');b.onclick=null;st2.textContent='الصوت لسه بيتجهز'}
   }).catch(()=>{const b=document.getElementById('abtn');if(b){b.classList.add('off');b.onclick=null;document.getElementById('astat').textContent='الصوت لسه بيتجهز'}});
 }
 function playAudio(id){
-  document.getElementById('aplayer').innerHTML=`<audio controls autoplay src="${audioSrc(id)}" onerror="this.outerHTML='<p style=color:var(--muted)>الصوت لسه بيتجهز — اقرأ الشرح فوق 👆</p>'"></audio>`;
+  const clips=audioClips(id);
+  const next=clips.length>1?` onended="if(!this.dataset.n){this.dataset.n=1;this.src='${audioSrc(clips[1])}';this.play().catch(()=>{})}"`:'';
+  document.getElementById('aplayer').innerHTML=`<audio controls autoplay src="${audioSrc(clips[0])}"${next} onerror="this.outerHTML='<p style=color:var(--muted)>الصوت لسه بيتجهز — اقرأ الشرح فوق 👆</p>'"></audio>`;
 }
 
 /* ===== بناء الأسئلة ===== */
@@ -108,7 +111,8 @@ function buildQuiz(id,n){
   const l=LESSONS[id];
   let qs=shuf(l.qs.filter(q=>!q.g)).slice(0, l.gen? n-4 : n);
   const need=n-qs.length;
-  if(l.gen&&GEN[l.gen]){for(let i=0;i<need;i++){try{qs.push(GEN[l.gen]())}catch(e){}}}
+  const gens=[l.gen,l.gen2].filter(g=>g&&GEN[g]);
+  for(let i=0;i<need&&gens.length;i++){try{qs.push(GEN[gens[i%gens.length]]())}catch(e){}}
   return shuf(qs).slice(0,n);
 }
 function buildNovember(n){
