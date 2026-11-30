@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رياضيات تالتة إعدادي — مراجعة الترم الأول</title>
+<meta name="description" content="مراجعة تفاعلية في الرياضيات للصف الثالث الإعدادي، الترم الأول: شرح مبسط بالمصري، صوت لكل درس، أسئلة اختيار من متعدد وأكمل، وأسئلة عباقرة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f7; --card:#ffffff; --ink:#101b2d; --muted:#5b6b80; --line:#dbe3ec;
+  --primary:#1d4ed8; --primary-dark:#173a9e; --primary-soft:#e3ebfd;
+  --accent:#b45309; --accent-soft:#fdf0df;
+  --ok:#15803d; --ok-soft:#e4f6ea; --bad:#b91c1c; --bad-soft:#fdeaea;
+  --genius:#7c3aed; --genius-soft:#f1eafe;
+  --shadow:0 6px 22px rgba(16,27,45,.07); --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;font-size:17px;line-height:1.75;-webkit-text-size-adjust:100%}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 110px}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.math{direction:ltr;unicode-bidi:embed;font-weight:700}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
+.brand .dot{width:34px;height:34px;border-radius:11px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:17px}
+.pill{background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.hero{background:linear-gradient(160deg,#1d4ed8,#173a9e 70%);color:#fff;border:none;position:relative;overflow:hidden}
+.hero h1{margin:6px 0 8px;font-size:25px;line-height:1.4;font-weight:800}
+.hero p{margin:0;color:#d6e2fb;font-size:15px}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:700;margin-bottom:6px}
+.hero .glow{position:absolute;inset-inline-start:-40px;bottom:-70px;width:190px;height:190px;background:radial-gradient(circle,rgba(180,83,9,.4),transparent 70%);border-radius:50%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 10px;text-align:center;color:#fff}
+.stat b{display:block;font-size:21px}
+.stat span{font-size:12.5px;color:#d6e2fb}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;padding:12px 18px;font-size:15.5px;font-weight:700;background:var(--primary);color:#fff;transition:transform .05s}
+.btn:active{transform:scale(.98)}
+.btn.soft{background:var(--primary-soft);color:var(--primary-dark)}
+.btn.ghost{background:transparent;color:var(--primary);border:1.5px solid var(--line)}
+.btn.genius{background:var(--genius);color:#fff}
+.btn.warn{background:var(--accent);color:#fff}
+.btn.block{width:100%}
+.btn:disabled{background:#c8d2df;color:#7a8798;cursor:not-allowed}
+.unit-head{display:flex;align-items:center;gap:12px;margin:22px 0 10px}
+.unit-head .num{width:38px;height:38px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex-shrink:0}
+.unit-head h2{margin:0;font-size:18px;font-weight:800}
+.unit-head small{color:var(--muted);display:block;font-weight:500}
+.lesson{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.lesson + .lesson{border-top:1px solid var(--line)}
+.lessons{padding:0;overflow:hidden}
+.lesson .ic{width:40px;height:40px;border-radius:12px;background:var(--primary-soft);display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.lesson .tx{flex:1;min-width:0}
+.lesson .tx b{display:block;font-size:16px}
+.lesson .tx span{font-size:13px;color:var(--muted)}
+.lesson .done{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;flex-shrink:0}
+.lesson.finished .done{background:var(--ok);border-color:var(--ok);color:#fff}
+.lesson .arr{color:var(--muted);font-size:18px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--primary);font-weight:700;font-size:14.5px;background:none;border:none;padding:6px 0;margin-bottom:10px}
+.explain h3{margin:0 0 6px;font-size:17px}
+.explain p{margin:0 0 10px}
+.explain ul{margin:0 0 10px;padding-inline-start:20px}
+.explain li{margin-bottom:4px}
+.kbox{background:var(--accent-soft);border:1px solid #f0ddc2;border-radius:12px;padding:10px 14px;font-size:15px;margin:8px 0}
+.audiobtn{display:flex;align-items:center;gap:10px;width:100%;border:1.5px solid var(--line);background:var(--primary-soft);color:var(--primary-dark);border-radius:14px;padding:12px 16px;font-size:15.5px;font-weight:700;margin-top:10px}
+.audiobtn.off{background:#f2f5f9;color:var(--muted);cursor:default}
+.audiobtn .st{font-size:12.5px;font-weight:500;margin-inline-start:auto}
+audio{width:100%;margin-top:10px}
+.qtag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--primary-soft);color:var(--primary-dark)}
+.qtag.fill{background:var(--accent-soft);color:var(--accent)}
+.qtag.genius{background:var(--genius-soft);color:var(--genius)}
+.qtext{font-size:18px;font-weight:700;margin:10px 0 16px;line-height:1.9}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;font-size:16.5px;margin-bottom:10px}
+.opt .k{width:28px;height:28px;border-radius:9px;background:var(--primary-soft);color:var(--primary-dark);display:grid;place-items:center;font-weight:800;flex-shrink:0;font-size:14px}
+.opt.sel{border-color:var(--primary);background:var(--primary-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.fillrow{display:flex;gap:10px;margin-bottom:12px}
+.fillrow input{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;font-size:17px;font-family:inherit;direction:ltr;text-align:center}
+.fillrow input:focus{outline:none;border-color:var(--primary)}
+.why{border-radius:14px;padding:12px 16px;font-size:15px;margin:12px 0;display:none}
+.why.ok{display:block;background:var(--ok-soft);border:1px solid #bfe6cd;color:#14532d}
+.why.bad{display:block;background:var(--bad-soft);border:1px solid #f3c6c2;color:#7f1d1d}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--muted);font-size:13.5px}
+.progressbar{height:8px;background:#e6ebf2;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progressbar i{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .3s}
+.result{text-align:center;padding:26px 14px}
+.result .big{font-size:44px;font-weight:800;margin:6px 0}
+.result p{color:var(--muted);margin:0 0 16px}
+.nav{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--muted);padding:4px 14px;border-radius:12px}
+.nav a.on{color:var(--primary)}
+.nav a .ic{font-size:19px}
+.footer{margin-top:26px;text-align:center;color:var(--muted);font-size:13px}
+.section-title{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:18px 0 10px}
+.genius-card{border:1.5px solid #ddd0f7;background:linear-gradient(160deg,#f7f3ff,#fff)}
+.exam-pick{display:grid;gap:10px}
+.exam-pick .card{margin:0;cursor:pointer;display:flex;align-items:center;gap:12px}
+.exam-pick .card .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.toast{position:fixed;bottom:86px;inset-inline:16px;max-width:520px;margin:0 auto;background:#101b2d;color:#fff;border-radius:14px;padding:12px 16px;font-size:14.5px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" class="nav" aria-label="التنقل"></nav>
+<div id="toast" class="toast"></div>
+<script src="data.js"></script>
+<script src="gen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
