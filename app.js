@@ -12,7 +12,7 @@ function audioClips(id){const l=LESSONS[id];return (l&&l.audio)?l.audio:[id]}
 function audioSrc(clip){return 'audio/'+clip+'.mp3'}
 
 /* ===== التنقل ===== */
-const NAV=[['#/','🏠','الرئيسية'],['#/exam','📝','امتحان نوفمبر'],['#/genius','🧠','العباقرة']];
+const NAV=[['#/','🏠','الرئيسية'],['#/exam','📝','امتحان نوفمبر'],['#/genius','🧠','العباقرة'],['#/exams','📋','نماذج الامتحان']];
 function renderNav(route){$nav.innerHTML=NAV.map(([h,i,t])=>`<a href="${h}" class="${(route===h)?'on':''}"><span class="ic">${i}</span>${t}</a>`).join('')}
 function go(h){location.hash=h}
 window.addEventListener('hashchange',route);
@@ -24,6 +24,8 @@ function route(){
   if(h.startsWith('#/quiz/')) return startQuiz(h.split('/')[2]);
   if(h==='#/exam') return startExam();
   if(h==='#/genius') return startGenius();
+  if(h==='#/exams') return viewExams();
+  if(h.startsWith('#/paper/')) return startPaper(h.split('/')[2]);
   return viewHome();
 }
 
@@ -135,10 +137,40 @@ let QZ=null;
 function startQuiz(id){const l=LESSONS[id];if(!l)return viewHome();QZ={qs:buildQuiz(id,10),i:0,score:0,mode:'lesson',id,title:l.title};renderNav('');document.body.classList.add('in-quiz');renderQ()}
 function startExam(){QZ={qs:buildNovember(15),i:0,score:0,mode:'exam',title:'امتحان شهر نوفمبر الشهري'};renderNav('#/exam');document.body.classList.add('in-quiz');renderQ()}
 function startGenius(){QZ={qs:buildGenius(10),i:0,score:0,mode:'genius',title:'تحدي العباقرة 🧠'};renderNav('#/genius');document.body.classList.add('in-quiz');renderQ()}
+const SECBANNERS={1:'السؤال الأول: اختر الإجابة الصحيحة من بين الإجابات المعطاة (درجة لكل سؤال)',2:'السؤال الثاني: أجب عن الأسئلة الآتية (درجتان لكل سؤال)',3:'السؤال الثالث: أجب عن الأسئلة الآتية (ثلاث درجات لكل سؤال)'};
+function markLabel(m){return m===1?'درجة واحدة':m===2?'درجتان':m+' درجات'}
+function startPaper(id){const p=EXAMS.find(e=>e.id===id);if(!p)return viewExams();QZ={qs:p.qs,i:0,score:0,mode:'paper',title:p.title,pid:p.id};renderNav('#/exams');document.body.classList.add('in-quiz');renderQ()}
+function viewExams(){
+  renderNav('#/exams');
+  const st=load();const papers=st.papers||{};
+  $app.innerHTML=`
+  <div class="topbar"><div class="brand"><span class="dot">∑</span>نماذج امتحان الترم الأول</div><span class="pill">30 درجة</span></div>
+  <div class="card hero"><span class="badge">على نمط الامتحان الرسمي</span>
+    <h1>امتحانات متوقعة بنفس شكل ورقة يناير</h1>
+    <p>نفس تقسيم الورقة الرسمية: 17 سؤال من 30 درجة — 9 اختيار من متعدد (درجة لكل سؤال) + 3 أسئلة بدرجتين + 5 أسئلة بـ 3 درجات، موزعة على الوحدات الأربع زي مواصفات الوزارة بالظبط. الأسئلة تحريرية بنمط النماذج الاسترشادية، مع الحل كامل خطوة بخطوة بالمصري بعد كل سؤال.</p>
+    <p class="warn-note">⚠️ دي نماذج تدريب متوقعة النمط مبنية على النماذج الاسترشادية الرسمية للوزارة — مش تسريب ولا توقع مؤكد.</p>
+    <span class="glow"></span>
+  </div>
+  <div class="section-title">📋 النماذج الكاملة</div>
+  <div class="exam-pick">
+  ${EXAMS.map(p=>{const done=papers[p.id];return `<div class="card" onclick="go('#/paper/${p.id}')"><span class="ic" style="background:var(--accent-soft)">📋</span><div class="tx"><b>${p.title}</b><span style="font-size:13px;color:var(--muted)">${p.desc} · 17 سؤال من 30 درجة${done!=null?` · أفضل نتيجة ${done}/30`:''}</span></div></div>`}).join('')}
+  </div>
+  <div class="section-title">🔁 أكتر الأسئلة تكرارًا في النماذج الرسمية</div>
+  <div class="card">
+    <p style="color:var(--muted);font-size:14px;margin-top:0">من تحليل النموذجين الاسترشاديين الرسميين للوزارة 2027 — دي المناطق اللي بتيجي في كل ورقة:</p>
+    ${REPEATS.map(r=>`<div class="rep"><div class="rep-top"><b>${r.topic}</b>${r.hot?'<span class="hot">🔥 مضمونة تقريبًا</span>':''}</div><span class="rep-count">${r.count}</span><p>${r.tip}</p><button class="btn soft" onclick="go('#/lesson/${r.lesson}')">راجع الدرس ده ←</button></div>`).join('')}
+  </div>
+  <div class="section-title">🔗 المصادر الرسمية</div>
+  <div class="card">
+    ${EXAM_SOURCES.map(s=>`<a class="srclink" href="${s.u}" target="_blank" rel="noopener">${s.t}</a>`).join('')}
+  </div>
+  <div class="footer">اتبنى بحب مع Instinct · النماذج بنمط مواصفات وزارة التربية والتعليم 2026/2027</div>`;
+}
 
 function renderQ(){
   const q=QZ.qs[QZ.i],total=QZ.qs.length;
-  const tags=[q.t==='mcq'?'<span class="qtag">اختيار من متعدد</span>':'<span class="qtag fill">أكمل</span>',q.g?'<span class="qtag genius">🧠 سؤال عباقرة</span>':''].join(' ');
+  const secBanner=(QZ.mode==='paper'&&(QZ.i===0||QZ.qs[QZ.i-1].sec!==q.sec))?`<div class="secbanner">${SECBANNERS[q.sec]}</div>`:'';
+  const tags=[q.t==='mcq'?'<span class="qtag">اختيار من متعدد</span>':'<span class="qtag fill">أكمل</span>',q.g?'<span class="qtag genius">🧠 سؤال عباقرة</span>':'',QZ.mode==='paper'?`<span class="qtag marks">${markLabel(q.marks)}</span>`:''].join(' ');
   let body='';
   if(q.t==='mcq'){
     body=`<div id="opts">${q.c.map((c,i)=>`<button class="opt" data-i="${i}" onclick="answerMcq(${i})"><span class="k">${'أبجد'[i]}</span><span>${esc(c)}</span></button>`).join('')}</div>`;
@@ -146,7 +178,8 @@ function renderQ(){
     body=`<div class="fillrow"><input id="fans" inputmode="text" autocomplete="off" placeholder="اكتب إجابتك هنا" onkeydown="if(event.key==='Enter')answerFill()"><button class="btn" onclick="answerFill()">تأكيد</button></div>`;
   }
   $app.innerHTML=`
-  <div class="qfoot" style="margin-bottom:8px"><span><b>${esc(QZ.title)}</b></span><span>سؤال ${QZ.i+1} من ${total} · صح ${QZ.score}</span></div>
+  ${secBanner}
+  <div class="qfoot" style="margin-bottom:8px"><span><b>${esc(QZ.title)}</b></span><span>سؤال ${QZ.i+1} من ${total} · ${QZ.mode==='paper'?'درجاتك':'صح'} ${QZ.score}</span></div>
   <div class="progressbar"><i style="width:${(QZ.i/total)*100}%"></i></div>
   <div class="card">${tags}
     <div class="qtext">${esc(q.q)}</div>
@@ -165,7 +198,7 @@ function showWhy(ok,why){
 }
 function answerMcq(i){
   const q=QZ.qs[QZ.i];
-  const ok=i===q.a;if(ok)QZ.score++;
+  const ok=i===q.a;if(ok)QZ.score+=(q.marks||1);
   document.querySelectorAll('#opts .opt').forEach((b,bi)=>{b.disabled=true;if(bi===q.a)b.classList.add('ok');else if(bi===i)b.classList.add('bad')});
   showWhy(ok,q.why);
 }
@@ -174,7 +207,7 @@ function answerFill(){
   const q=QZ.qs[QZ.i];
   const v=normDigits(inp.value);
   const ok=v.length>0&&q.a.some(a=>normDigits(a)===v);
-  if(ok)QZ.score++;
+  if(ok)QZ.score+=(q.marks||1);
   inp.disabled=true;
   inp.style.borderColor=ok?'var(--ok)':'var(--bad)';
   inp.style.background=ok?'var(--ok-soft)':'var(--bad-soft)';
@@ -188,22 +221,25 @@ function quitQuiz(){
   QZ=null;document.body.classList.remove('in-quiz');go('#/');
 }
 function showResult(){
-  const total=QZ.qs.length,pct=Math.round(QZ.score/total*100);
+  const total=QZ.qs.length;
+  const maxScore=QZ.mode==='paper'?30:total;
+  const pct=Math.round(QZ.score/maxScore*100);
   const st=load();st.best=st.best||{};
   if(QZ.mode==='lesson'){if(st.best[QZ.id]==null||pct>st.best[QZ.id])st.best[QZ.id]=pct}
   if(QZ.mode==='exam'){st.exams=(st.exams||0)+1;st.examAvg=st.examAvg==null?pct:Math.round((st.examAvg*(st.exams-1)+pct)/st.exams)}
+  if(QZ.mode==='paper'){st.papers=st.papers||{};if(st.papers[QZ.pid]==null||QZ.score>st.papers[QZ.pid])st.papers[QZ.pid]=QZ.score}
   save(st);
   const msg=pct>=90?'ممتاز! أنت وحش 🏆':pct>=60?'كويس جدًا! كمل على الأداء ده 💪':pct>=40?'ماشي، بس راجع الدرس وحاول تاني 📖':'لازم تراجع الدرس كويس وتيجي تاني، أنت تقدر 🌱';
-  const again=QZ.mode==='lesson'?`go('#/quiz/${QZ.id}')`:QZ.mode==='exam'?"startExam()":"startGenius()";
-  const back=QZ.mode==='lesson'?`go('#/lesson/${QZ.id}')`:"go('#/')";
+  const again=QZ.mode==='lesson'?`go('#/quiz/${QZ.id}')`:QZ.mode==='exam'?"startExam()":QZ.mode==='paper'?`go('#/paper/${QZ.pid}')`:"startGenius()";
+  const back=QZ.mode==='lesson'?`go('#/lesson/${QZ.id}')`:QZ.mode==='paper'?"go('#/exams')":"go('#/')";
   document.body.classList.remove('in-quiz');
   $app.innerHTML=`<div class="card result">
     <span class="qtag">${esc(QZ.title)}</span>
-    <div class="big" style="color:${pct>=60?'var(--ok)':'var(--bad)'}">${QZ.score}/${total}</div>
+    <div class="big" style="color:${pct>=60?'var(--ok)':'var(--bad)'}">${QZ.score}/${maxScore}</div>
     <p>${pct}% — ${msg}</p>
     <div style="display:grid;gap:10px">
       <button class="btn block" onclick="${again}">حاول مرة تانية</button>
-      <button class="btn soft block" onclick="${back}">${QZ.mode==='lesson'?'رجوع للدرس':'الرئيسية'}</button>
+      <button class="btn soft block" onclick="${back}">${QZ.mode==='lesson'?'رجوع للدرس':QZ.mode==='paper'?'رجوع للنماذج':'الرئيسية'}</button>
     </div></div>`;
 }
 route();
